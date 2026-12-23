@@ -1,0 +1,31 @@
+No contracts to compile
+
+Running Solidity tests
+
+
+Running node:test tests
+
+  NoFaltaConfidentialPOS (Zama FHEVM)
+    ✔ 1. registers a merchant and binds the confidential stablecoin
+    ✔ 2. stores the invoice price as an encrypted handle and applies the SKU discount homomorphically (513ms)
+    ✔ 3. settles a confidential QR checkout (confidentialTransferAndCall) and credits encrypted revenue (180ms)
+    ✔ 4. accumulates encrypted revenue, SKU counters and ticket count across several sales (372ms)
+    ✔ 5. supports the operator-pull checkout path (setOperator + payInvoice) (147ms)
+    ✔ 6. silently refunds a wrong-amount payment on the QR path without leaking the outcome publicly (172ms)
+    ✔ 7. refunds a wrong-amount payment on the operator path (156ms)
+    ✔ 8. rejects payment from a customer without funds (confidential transfer moves 0) (147ms)
+    ✔ 9. charges the discounted amount for an inventory-driven SKU rebate (158ms)
+    ✔ 10. pays supplier-funded SKU cashback confidentially and tracks the encrypted pool (264ms)
+    ✔ 11. accepts supplier funding pushed by confidentialTransferAndCall and claims it into a pool (102ms)
+      ACL rejection: User 0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65 is not authorized to decrypt handle 0x349b1e526e5c9c6ca315ee294514c555d522d82f4fff0000000000007a690500!
+    ✔ 12. enforces ACL privacy: a competitor cannot decrypt merchant revenue, balance or SKU sales (141ms)
+    ✔ 13. lets the merchant grant and stop granting an accountant view key (406ms)
+    ✔ 14. withdraws confidential settlement to the merchant and blocks over-withdrawal (387ms)
+    ✔ 15. prevents non-merchants from withdrawing and only the invoice merchant can cancel
+    ✔ 16. refuses double payment, cancelled invoices and payments to unknown invoices (231ms)
+    ✔ 17. only the confidential token can call the ERC-7984 receiver hook
+    ✔ 18. produces a zero-hardware-swap QR payload with chain, token, POS and invoice
+
+
+18 passing (18 nodejs)
+

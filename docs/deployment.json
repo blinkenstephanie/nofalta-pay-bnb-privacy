@@ -1,0 +1,7 @@
+{
+  "network": "bscTestnet",
+  "chainId": 97,
+  "pos": null,
+  "cusdc": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+  "note": "Not deployed yet — needs free tBNB faucet gas (run npm run deploy:bsc-testnet)"
+}

@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NoFalta Pay Confidential — Private POS checkout on BNB Chain (Zama FHE)</title>
+<meta name="description" content="Confidential merchant POS checkout and encrypted revenue for bars, restaurants and shops, built with Zama FHE on BNB Smart Chain." />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23075D48'/><text x='16' y='22' font-size='16' text-anchor='middle' fill='%23F8AF47' font-family='Arial'>N</text></svg>" />
+<style>
+  :root { --emerald:#075D48; --emerald2:#0b7a5f; --alabaster:#FAF7F0; --amber:#F8AF47; --ink:#1d2b27; --muted:#5d6b66; --line:#e4dfd2; --dark:#0f1a17; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background:var(--alabaster); color:var(--ink); }
+  a { color:var(--emerald); }
+  header { background:var(--emerald); color:#fff; padding:18px 28px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+  .brand { display:flex; align-items:center; gap:12px; font-weight:800; font-size:20px; letter-spacing:-.2px; }
+  .logo { width:38px; height:38px; border-radius:10px; background:var(--amber); color:var(--emerald); display:grid; place-items:center; font-weight:900; }
+  .brand small { display:block; font-weight:500; opacity:.85; font-size:12px; }
+  nav a { color:#fff; text-decoration:none; margin-left:18px; font-size:14px; opacity:.9; }
+  .hero { padding:34px 28px 10px; max-width:1280px; margin:0 auto; }
+  .hero h1 { margin:0 0 8px; font-size:32px; letter-spacing:-.6px; color:var(--emerald); }
+  .hero p { margin:0; color:var(--muted); max-width:900px; line-height:1.55; }
+  .chips { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
+  .chip { background:#fff; border:1px solid var(--line); padding:6px 10px; border-radius:999px; font-size:12px; font-weight:600; }
+  .chip.amber { background:var(--amber); border-color:var(--amber); color:#3b2a08; }
+  main { max-width:1280px; margin:0 auto; padding:18px 28px 40px; display:grid; grid-template-columns: 380px 1fr; gap:20px; }
+  @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
+  .card { background:#fff; border:1px solid var(--line); border-radius:16px; padding:18px; box-shadow:0 1px 2px rgba(0,0,0,.03); }
+  .card h2 { margin:0 0 4px; font-size:17px; color:var(--emerald); }
+  .card .sub { color:var(--muted); font-size:13px; margin-bottom:12px; }
+  .merchant { display:flex; justify-content:space-between; align-items:center; background:var(--emerald); color:#fff; border-radius:12px; padding:10px 12px; margin-bottom:12px; }
+  .merchant b { font-size:15px; } .merchant span { font-size:12px; opacity:.85; }
+  .item { display:flex; align-items:center; justify-content:space-between; padding:9px 0; border-bottom:1px dashed var(--line); gap:8px; }
+  .item .name { font-weight:600; font-size:14px; }
+  .item .meta { font-size:12px; color:var(--muted); }
+  .tag { display:inline-block; background:#fff3df; color:#8a5a00; border:1px solid #f6d59b; border-radius:6px; font-size:11px; padding:1px 6px; margin-left:6px; font-weight:700; }
+  .qty { display:flex; align-items:center; gap:6px; }
+  .qty button { width:28px; height:28px; border-radius:8px; border:1px solid var(--line); background:var(--alabaster); font-weight:800; cursor:pointer; color:var(--emerald); }
+  .qty span { min-width:18px; text-align:center; font-weight:700; }
+  .totals { margin-top:12px; font-size:14px; }
+  .totals div { display:flex; justify-content:space-between; padding:3px 0; }
+  .totals .grand { font-size:20px; font-weight:800; color:var(--emerald); border-top:1px solid var(--line); margin-top:6px; padding-top:8px; }
+  .btn { width:100%; margin-top:12px; background:var(--amber); color:#2e2206; border:0; border-radius:12px; padding:13px; font-weight:800; font-size:15px; cursor:pointer; }
+  .btn:disabled { opacity:.5; cursor:not-allowed; }
+  .btn.secondary { background:#fff; border:1px solid var(--emerald); color:var(--emerald); }
+  .qrbox { display:none; margin-top:14px; border:1px solid var(--line); border-radius:12px; padding:12px; background:var(--alabaster); }
+  .qrbox.show { display:grid; grid-template-columns: 132px 1fr; gap:12px; align-items:center; }
+  canvas { width:132px; height:132px; background:#fff; border-radius:8px; image-rendering:pixelated; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:11.5px; overflow-wrap:anywhere; }
+  .status { margin-top:10px; font-size:13px; font-weight:600; min-height:18px; }
+  .ok { color:var(--emerald); } .bad { color:#b23b3b; }
+  .views { display:grid; grid-template-columns: 1fr 1fr; gap:16px; }
+  @media (max-width: 720px) { .views { grid-template-columns: 1fr; } }
+  .view h3 { margin:0 0 2px; font-size:15px; display:flex; align-items:center; gap:8px; }
+  .public { background:var(--dark); color:#d7e3de; border-color:#1f2e29; }
+  .public h3 { color:#fff; }
+  .public .sub { color:#8ea39b; }
+  .kv { display:flex; justify-content:space-between; gap:10px; padding:7px 0; border-bottom:1px solid rgba(127,127,127,.18); font-size:13px; }
+  .kv .k { opacity:.8; }
+  .kv .v { font-weight:700; text-align:right; }
+  .cipher { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:11.5px; color:#9fe3c8; }
+  .locked { color:var(--amber); }
+  .merchantview { border:2px solid var(--emerald); }
+  .toggle { display:flex; align-items:center; gap:8px; font-size:13px; margin:6px 0 8px; }
+  .switch { position:relative; width:42px; height:24px; }
+  .switch input { opacity:0; width:0; height:0; }
+  .slider { position:absolute; inset:0; background:#c9c3b4; border-radius:999px; cursor:pointer; transition:.2s; }
+  .slider:before { content:""; position:absolute; width:18px; height:18px; left:3px; top:3px; background:#fff; border-radius:50%; transition:.2s; }
+  .switch input:checked + .slider { background:var(--emerald); }
+  .switch input:checked + .slider:before { transform:translateX(18px); }
+  table { width:100%; border-collapse:collapse; font-size:13px; margin-top:8px; }
+  th, td { text-align:left; padding:6px 4px; border-bottom:1px solid rgba(127,127,127,.18); }
+  th { font-size:11px; text-transform:uppercase; letter-spacing:.4px; opacity:.7; }
+  .ledger { margin-top:16px; }
+  .pill { font-size:11px; padding:2px 7px; border-radius:999px; font-weight:700; }
+  .pill.paid { background:#dff3ea; color:#075D48; } .pill.refund { background:#fbe3e3; color:#9b2c2c; }
+  .wide { grid-column: 1 / -1; }
+  .grid3 { display:grid; grid-template-columns: repeat(3, 1fr); gap:12px; }
+  @media (max-width: 720px) { .grid3 { grid-template-columns: 1fr; } }
+  .addr { display:flex; flex-direction:column; gap:2px; padding:6px 0; border-bottom:1px dashed var(--line); font-size:13px; }
+  .addr .mono { font-size:12px; }
+  footer { text-align:center; color:var(--muted); font-size:12px; padding:20px; }
+  .bars { display:flex; align-items:flex-end; gap:6px; height:70px; margin-top:8px; }
+  .bars div { flex:1; background:var(--emerald2); border-radius:4px 4px 0 0; min-height:3px; position:relative; }
+  .bars { margin-top:22px; } .bars div span { position:absolute; top:-16px; width:100%; text-align:center; font-size:10px; color:var(--muted); }
+  .note { font-size:12px; color:var(--muted); margin-top:8px; line-height:1.5; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo">N</div><div>NoFalta Pay <span style="color:var(--amber)">Confidential</span><small>Encrypted POS checkout &amp; revenue for bars, restaurants and shops</small></div></div>
+  <nav>
+    <a href="https://nofalta.com" target="_blank" rel="noopener">nofalta.com</a>
+    <a href="https://github.com/blinkenstephanie/nofalta-pay-bnb-privacy" target="_blank" rel="noopener">GitHub</a>
+    <a href="https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon" target="_blank" rel="noopener">BNB Privacy Hackathon</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <h1>Your counter sales are nobody else's business.</h1>
+  <p>On a public blockchain, every stablecoin payment shows the amount. A competitor, landlord or supplier can add up a bar's daily revenue, ticket size and margins from a block explorer. NoFalta Pay Confidential settles checkout in Zama's confidential cUSDC on BNB Smart Chain: amounts, prices, revenue, SKU velocity and incentive pools are FHE ciphertexts that only the merchant (and viewers the merchant chooses) can decrypt.</p>
+  <div class="chips">
+    <span class="chip amber">Zama FHE · @fhevm/solidity 0.14.9</span>
+    <span class="chip">BNB Smart Chain testnet · chainId 97</span>
+    <span class="chip">ERC-7984 confidential stablecoin (cUSDCMock)</span>
+    <span class="chip">18/18 Hardhat tests passing</span>
+    <span class="chip">Zero hardware swap · QR checkout</span>
+  </div>
+</section>
+
+<main>
+  <!-- POS -->
+  <section class="card">
+    <h2>1 · Counter checkout</h2>
+    <div class="sub">Build a ticket, open an encrypted invoice, and let the customer pay by QR.</div>
+    <div class="merchant"><div><b>Bar Manolo</b><br /><span>NoFalta Counter terminal · Madrid</span></div><div style="text-align:right"><span>Invoice</span><br /><b id="invNo">#—</b></div></div>
+    <div id="items"></div>
+    <div class="totals">
+      <div><span>List price</span><span id="tList">€0.00</span></div>
+      <div><span>Inventory-driven SKU discount</span><span id="tDisc">−€0.00</span></div>
+      <div class="grand"><span>Amount due</span><span id="tDue">€0.00</span></div>
+    </div>
+    <button class="btn" id="openBtn">Open encrypted invoice &amp; show QR</button>
+    <div class="qrbox" id="qrbox">
+      <canvas id="qr" width="264" height="264" style="width:132px;height:132px"></canvas>
+      <div>
+        <div style="font-weight:700; font-size:13px; margin-bottom:4px">Scan to pay with confidential cUSDC</div>
+        <div class="mono" id="qrText"></div>
+        <div class="mono" id="cipherText" style="margin-top:6px; color:#075D48"></div>
+      </div>
+    </div>
+    <button class="btn secondary" id="payBtn" disabled>Customer pays exact amount (confidential)</button>
+    <button class="btn secondary" id="wrongBtn" disabled>Simulate wrong amount (gets refunded)</button>
+    <div class="status" id="status"></div>
+    <div class="note">Demo note: this page simulates the on-chain flow in your browser. The real settlement logic — encrypted prices, homomorphic discounts, exact-amount checks, refunds, cashback and ACL — is implemented and tested in <span class="mono">contracts/NoFaltaConfidentialPOS.sol</span>.</div>
+  </section>
+
+  <section>
+    <div class="views">
+      <div class="card public">
+        <h3>2a · Public chain view <span class="pill" style="background:#243530;color:#9fe3c8">competitor / explorer</span></h3>
+        <div class="sub">Everything an outsider can read from BNB Smart Chain.</div>
+        <div class="kv"><span class="k">Merchant</span><span class="v">Bar Manolo (0x3f…a91c)</span></div>
+        <div class="kv"><span class="k">Payments processed</span><span class="v" id="pCount">0</span></div>
+        <div class="kv"><span class="k">invoiceAmountDue</span><span class="v cipher" id="pDue">—</span></div>
+        <div class="kv"><span class="k">merchantRevenue</span><span class="v cipher" id="pRev">—</span></div>
+        <div class="kv"><span class="k">merchantBalance</span><span class="v cipher" id="pBal">—</span></div>
+        <div class="kv"><span class="k">skuUnitsSold (top SKU)</span><span class="v cipher" id="pSku">—</span></div>
+        <div class="kv"><span class="k">poolBalance (supplier)</span><span class="v cipher" id="pPool">—</span></div>
+        <div class="kv"><span class="k">Revenue (EUR)</span><span class="v locked">🔒 encrypted</span></div>
+        <div class="kv"><span class="k">Average ticket</span><span class="v locked">🔒 encrypted</span></div>
+        <div class="kv"><span class="k">Payment outcome</span><span class="v locked">🔒 encrypted ebool</span></div>
+        <div class="note" style="color:#8ea39b">Only handles (ciphertext pointers) and counters of events are visible. Decryption requires an FHEVM ACL grant, which a competitor never has.</div>
+      </div>
+
+      <div class="card merchantview">
+        <h3>2b · Merchant decrypted view <span class="pill paid">ACL: merchant</span></h3>
+        <div class="sub">The owner signs a Zama user-decryption request (EIP-712). The KMS re-encrypts values to the merchant's key.</div>
+        <label class="toggle"><span class="switch"><input type="checkbox" id="authToggle" checked /><span class="slider"></span></span> Signed in as merchant (view key authorized)</label>
+        <div id="mAuth">
+          <div class="kv"><span class="k">Revenue today</span><span class="v" id="mRev">€0.00</span></div>
+          <div class="kv"><span class="k">Withdrawable cUSDC balance</span><span class="v" id="mBal">0.00</span></div>
+          <div class="kv"><span class="k">Settled to merchant wallet</span><span class="v" id="mOut">0.00</span></div>
+          <div class="kv"><span class="k">Average ticket</span><span class="v" id="mAvg">€0.00</span></div>
+          <div class="kv"><span class="k">Supplier cashback funded to customers</span><span class="v" id="mCash">0.00 cUSDC</span></div>
+          <div class="kv"><span class="k">Supplier pool remaining</span><span class="v" id="mPool">50.00 cUSDC</span></div>
+          <table>
+            <thead><tr><th>SKU</th><th>Units</th><th>Revenue</th><th>Stock signal</th></tr></thead>
+            <tbody id="skuRows"></tbody>
+          </table>
+          <div class="bars" id="bars"></div>
+          <button class="btn secondary" id="withdrawBtn">Withdraw balance confidentially</button>
+        </div>
+        <div id="mDenied" style="display:none; padding:20px 0; text-align:center">
+          <div style="font-size:34px">🔒</div>
+          <b>Not authorized to decrypt</b>
+          <div class="note">User 0xcompetitor… is not authorized to decrypt handle. This is the exact ACL rejection returned by the Zama KMS / relayer in our Hardhat tests.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card ledger">
+      <h2>Ticket ledger</h2>
+      <div class="sub">Each row is one invoice. The public column shows what the chain stores; the merchant column shows what the merchant decrypts.</div>
+      <table>
+        <thead><tr><th>Invoice</th><th>Items</th><th>Public chain sees</th><th>Merchant decrypts</th><th>Cashback</th><th>Status</th></tr></thead>
+        <tbody id="ledger"><tr><td colspan="6" style="color:var(--muted)">No tickets yet — open an invoice on the left.</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card wide">
+    <h2>3 · BNB Smart Chain testnet &amp; Zama protocol addresses</h2>
+    <div class="sub">Chain ID 97 · RPC https://bsc-testnet-rpc.publicnode.com · Explorer https://testnet.bscscan.com</div>
+    <div class="grid3">
+      <div>
+        <div class="addr"><span>NoFaltaConfidentialPOS</span><span class="mono" id="posAddr">see README (deployment status)</span></div>
+        <div class="addr"><span>cUSDCMock (ERC-7984)</span><span class="mono">0xbD875FBC6048461f703691793049Da082CeF9e78</span></div>
+        <div class="addr"><span>USDCMock (underlying)</span><span class="mono">0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC</span></div>
+      </div>
+      <div>
+        <div class="addr"><span>Wrappers registry</span><span class="mono">0x84c5B9669b1BA109D31096c64AFEF1473Ac4Db43</span></div>
+        <div class="addr"><span>ACL</span><span class="mono">0x9Adac873Ae2f737AF011f0778305Cff0B220ac36</span></div>
+        <div class="addr"><span>FHEVM executor</span><span class="mono">0x24f6bBCd97E2FE90E43cb9C32B89A9828d8Ece08</span></div>
+      </div>
+      <div>
+        <div class="addr"><span>Input verifier</span><span class="mono">0xDd378841F0125656b97818d9d371e1027Df4c424</span></div>
+        <div class="addr"><span>KMS verifier</span><span class="mono">0x1F7CAD0c05fDED5F988683AdfDB4F242b310cdcB</span></div>
+        <div class="addr"><span>Deploy</span><span class="mono">npm run deploy:bsc-testnet</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card wide">
+    <h2>Who can see what</h2>
+    <table>
+      <thead><tr><th>Data</th><th>Stored as</th><th>Public</th><th>Customer</th><th>Merchant</th><th>Supplier</th></tr></thead>
+      <tbody>
+        <tr><td>Invoice price / amount due</td><td>euint64</td><td>handle only</td><td>sees on POS screen</td><td>✅ decrypts</td><td>—</td></tr>
+        <tr><td>Payment amount</td><td>ERC-7984 ciphertext</td><td>handle only</td><td>✅ own payment</td><td>✅</td><td>—</td></tr>
+        <tr><td>Merchant revenue &amp; balance</td><td>euint64</td><td>handle only</td><td>—</td><td>✅ + granted viewers</td><td>—</td></tr>
+        <tr><td>SKU units &amp; revenue</td><td>euint64</td><td>handle only</td><td>—</td><td>✅</td><td>—</td></tr>
+        <tr><td>Payment outcome (accepted?)</td><td>ebool</td><td>handle only</td><td>✅</td><td>✅</td><td>—</td></tr>
+        <tr><td>Supplier incentive pool</td><td>euint64</td><td>handle only</td><td>—</td><td>✅</td><td>✅</td></tr>
+        <tr><td>Customer cashback / loyalty</td><td>euint64</td><td>handle only</td><td>✅</td><td>✅</td><td>—</td></tr>
+        <tr><td>Wallets, invoice count, SKU codes</td><td>plaintext</td><td>visible</td><td>visible</td><td>visible</td><td>visible</td></tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+<footer>NoFalta Pay Confidential · Built by Paulo Cesar Garcia Jr. for the BNB Privacy Hackathon (Zama track) · MIT License · <a href="https://nofalta.com/cryptopay">nofalta.com/cryptopay</a></footer>
+
+<script src="./qrcode.js"></script>
+<script>
+const SKUS = [
+  { code:'CANA-CERVEZA', name:'Caña de cerveza', price:2.5, discount:0, stock:'ok' },
+  { code:'VERMUT-RESERVA', name:'Vermut reserva', price:4.0, discount:20, stock:'slow' },
+  { code:'CROQUETAS-6', name:'Croquetas (6 uds)', price:6.5, discount:0, stock:'ok' },
+  { code:'TORTILLA-PINCHO', name:'Pincho de tortilla', price:3.2, discount:10, stock:'slow' },
+  { code:'SANGRIA-JARRA', name:'Jarra de sangría', price:12.0, discount:0, stock:'ok' },
+];
+const CASHBACK_BPS = 500; // supplier-funded 5% on every SKU in this demo
+const state = { qty:{}, invoice:0, current:null, revenue:0, balance:0, withdrawn:0, cashback:0, pool:50, tickets:0, processed:0, sku:{}, ledger:[] };
+SKUS.forEach(s => { state.qty[s.code]=0; state.sku[s.code]={units:0, revenue:0}; });
+
+const $ = id => document.getElementById(id);
+const eur = n => '€' + n.toFixed(2);
+const rnd = () => { const a = new Uint8Array(32); crypto.getRandomValues(a); return '0x' + [...a].map(b => b.toString(16).padStart(2,'0')).join(''); };
+const short = h => h.slice(0,10) + '…' + h.slice(-6);
+
+function renderItems() {
+  $('items').innerHTML = SKUS.map(s => '<div class="item"><div><div class="name">' + s.name + (s.discount ? '<span class="tag">−' + s.discount + '% slow stock</span>' : '') + '</div><div class="meta">' + s.code + ' · ' + eur(s.price) + '</div></div><div class="qty"><button data-c="' + s.code + '" data-d="-1">−</button><span>' + state.qty[s.code] + '</span><button data-c="' + s.code + '" data-d="1">+</button></div></div>').join('');
+  $('items').querySelectorAll('button').forEach(b => b.onclick = () => { const c=b.dataset.c; state.qty[c] = Math.max(0, state.qty[c] + (+b.dataset.d)); renderItems(); });
+  const t = totals();
+  $('tList').textContent = eur(t.list); $('tDisc').textContent = '−' + eur(t.disc); $('tDue').textContent = eur(t.due);
+}
+function totals() {
+  let list=0, due=0; const lines=[];
+  SKUS.forEach(s => { const q=state.qty[s.code]; if(!q) return; const l=q*s.price; const d=l*s.discount/100; list+=l; due+=l-d; lines.push({code:s.code,q,net:l-d}); });
+  return { list, due, disc:list-due, lines };
+}
+function drawQr(text) {
+  // Real, scannable QR code (qrcode-generator, MIT) encoding the checkout payload.
+  const c = $('qr'), ctx = c.getContext('2d');
+  const qr = qrcode(0, 'M'); qr.addData(text); qr.make();
+  const n = qr.getModuleCount(), quiet = 2, size = c.width / (n + quiet * 2);
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    ctx.fillStyle = qr.isDark(y, x) ? '#075D48' : '#fff';
+    ctx.fillRect((x + quiet) * size, (y + quiet) * size, Math.ceil(size), Math.ceil(size));
+  }
+}
+
+$('openBtn').onclick = () => {
+  const t = totals();
+  if (t.due <= 0) { $('status').textContent = 'Add at least one item to the ticket.'; $('status').className='status bad'; return; }
+  state.invoice++;
+  const dueHandle = rnd();
+  state.current = { id: state.invoice, ...t, dueHandle, revHandle: rnd() };
+  $('invNo').textContent = '#' + state.invoice;
+  const payload = 'nofalta://confidential-pay?chainId=97&token=0xbd875fbc6048461f703691793049da082cef9e78&pos=' + (window.NOFALTA_POS || 'pending-bsc-testnet-deployment') + '&invoice=' + state.invoice;
+  $('qrText').textContent = payload;
+  $('cipherText').textContent = 'amountDue handle: ' + dueHandle + ' (encrypted price' + (t.disc ? ', after −' + eur(t.disc) + ' SKU discount' : '') + ')';
+  drawQr(payload);
+  $('qrbox').classList.add('show');
+  $('payBtn').disabled = false; $('wrongBtn').disabled = false;
+  $('pDue').textContent = short(dueHandle);
+  $('status').textContent = 'Invoice #' + state.invoice + ' opened. Price stored encrypted on chain; the QR carries no amount.';
+  $('status').className = 'status ok';
+};
+
+function finish(ok) {
+  const c = state.current; if (!c) return;
+  state.processed++;
+  const outcomeHandle = rnd();
+  let cashback = 0;
+  if (ok) {
+    state.tickets++;
+    state.revenue += c.due; state.balance += c.due;
+    cashback = Math.min(state.pool, c.due * CASHBACK_BPS / 10000);
+    state.pool -= cashback; state.cashback += cashback;
+    c.lines.forEach(l => { state.sku[l.code].units += l.q; state.sku[l.code].revenue += l.net; });
+    $('status').textContent = 'Invoice #' + c.id + ' paid confidentially. Merchant revenue updated (encrypted). Customer earned ' + cashback.toFixed(2) + ' cUSDC supplier cashback.';
+    $('status').className = 'status ok';
+  } else {
+    $('status').textContent = 'Invoice #' + c.id + ': amount did not match the encrypted price — payment refunded in full. Outcome stored as an encrypted ebool ' + short(outcomeHandle) + '.';
+    $('status').className = 'status bad';
+  }
+  state.ledger.unshift({ id:c.id, items:c.lines.map(l => l.q + '× ' + l.code).join(', '), handle:c.dueHandle, paid: ok ? c.due : 0, ok, cashback });
+  SKUS.forEach(s => state.qty[s.code]=0);
+  state.current = null;
+  $('payBtn').disabled = true; $('wrongBtn').disabled = true;
+  $('qrbox').classList.remove('show');
+  renderItems(); renderViews();
+}
+$('payBtn').onclick = () => finish(true);
+$('wrongBtn').onclick = () => finish(false);
+$('withdrawBtn').onclick = () => {
+  if (state.balance <= 0) { $('status').textContent = 'Nothing to withdraw.'; $('status').className='status'; return; }
+  state.withdrawn += state.balance; state.balance = 0; renderViews();
+  $('status').textContent = 'Confidential withdrawal sent to the merchant settlement address (amount hidden on chain).'; $('status').className='status ok';
+};
+$('authToggle').onchange = e => { $('mAuth').style.display = e.target.checked ? '' : 'none'; $('mDenied').style.display = e.target.checked ? 'none' : ''; };
+
+function renderViews() {
+  $('pCount').textContent = state.processed;
+  $('pRev').textContent = state.processed ? short(rndFixed('rev', state.processed)) : '—';
+  $('pBal').textContent = state.processed ? short(rndFixed('bal', state.processed + Math.round(state.withdrawn*100))) : '—';
+  const top = Object.entries(state.sku).sort((a,b) => b[1].units - a[1].units)[0];
+  $('pSku').textContent = state.tickets ? short(rndFixed('sku', top[1].units)) : '—';
+  $('pPool').textContent = short(rndFixed('pool', Math.round(state.pool*100)));
+  $('mRev').textContent = eur(state.revenue);
+  $('mBal').textContent = state.balance.toFixed(2);
+  $('mOut').textContent = state.withdrawn.toFixed(2);
+  $('mAvg').textContent = eur(state.tickets ? state.revenue / state.tickets : 0);
+  $('mCash').textContent = state.cashback.toFixed(2) + ' cUSDC';
+  $('mPool').textContent = state.pool.toFixed(2) + ' cUSDC';
+  $('skuRows').innerHTML = SKUS.map(s => { const v = state.sku[s.code]; const sig = v.units === 0 ? (s.stock === 'slow' ? 'slow-moving' : '—') : (v.units < 3 ? 'low velocity' : 'selling well'); return '<tr><td>' + s.name + '</td><td>' + v.units + '</td><td>' + eur(v.revenue) + '</td><td>' + sig + '</td></tr>'; }).join('');
+  const max = Math.max(1, ...SKUS.map(s => state.sku[s.code].units));
+  $('bars').innerHTML = SKUS.map(s => '<div style="height:' + (state.sku[s.code].units / max * 100) + '%"><span>' + state.sku[s.code].units + '</span></div>').join('');
+  $('ledger').innerHTML = state.ledger.length ? state.ledger.map(r => '<tr><td>#' + r.id + '</td><td>' + r.items + '</td><td class="mono">' + short(r.handle) + '</td><td>' + (r.ok ? eur(r.paid) : 'rejected · refunded') + '</td><td>' + (r.cashback ? r.cashback.toFixed(2) + ' cUSDC' : '—') + '</td><td><span class="pill ' + (r.ok ? 'paid' : 'refund') + '">' + (r.ok ? 'Paid' : 'Refunded') + '</span></td></tr>').join('') : '<tr><td colspan="6" style="color:var(--muted)">No tickets yet — open an invoice on the left.</td></tr>';
+}
+const fixedCache = {};
+function rndFixed(k, salt) { const key = k + ':' + salt; if (!fixedCache[key]) fixedCache[key] = rnd(); return fixedCache[key]; }
+
+fetch('./deployment.json').then(r => r.ok ? r.json() : null).then(d => { if (d && d.pos) { window.NOFALTA_POS = d.pos; $('posAddr').innerHTML = '<a target="_blank" rel="noopener" href="https://testnet.bscscan.com/address/' + d.pos + '">' + d.pos + '</a>'; } else if (d && d.note) { $('posAddr').textContent = d.note; } }).catch(() => {});
+
+renderItems(); renderViews();
+</script>
+</body>
+</html>
